@@ -47,6 +47,20 @@ jobs:
           EOF
       - run: if [ ! -d android ]; then npx cap add android; fi
       - run: npx cap sync android
+      - name: Declare Android microphone permission
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          p = 'android/app/src/main/AndroidManifest.xml'
+          ns = 'http://schemas.android.com/apk/res/android'
+          ET.register_namespace('android', ns)
+          tree = ET.parse(p)
+          root = tree.getroot()
+          for name in ['android.permission.RECORD_AUDIO', 'android.permission.MODIFY_AUDIO_SETTINGS']:
+              if not any(e.get('{'+ns+'}name') == name for e in root.findall('uses-permission')):
+                  root.insert(0, ET.Element('uses-permission', {'{'+ns+'}name': name}))
+          tree.write(p, encoding='utf-8', xml_declaration=True)
+          PY
       - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
