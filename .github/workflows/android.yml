@@ -26,10 +26,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
+      - name: Verify preinstalled Android SDK
+        working-directory: .
+        run: sdkmanager --list_installed
       - run: npm install
       - run: npm run build
-      - run: npx cap add android
+      - run: if [ ! -d android ]; then npx cap add android; fi
       - run: npx cap sync android
       - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
