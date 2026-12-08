@@ -4,17 +4,21 @@ on:
   push:
     branches: [main]
     paths:
-      - 'src/**'
-      - 'package.json'
-      - 'capacitor.config.json'
-      - 'index.html'
+      - 'PercussionLive_V1_Android.zip'
+      - '.github/workflows/android.yml'
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: PercussionLive
     steps:
       - uses: actions/checkout@v4
+      - name: Extract source ZIP
+        working-directory: .
+        run: unzip -o PercussionLive_V1_Android.zip
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -25,12 +29,11 @@ jobs:
       - uses: android-actions/setup-android@v3
       - run: npm install
       - run: npm run build
-      - run: |
-          if [ ! -d android ]; then npx cap add android; fi
-          npx cap sync android
+      - run: npx cap add android
+      - run: npx cap sync android
       - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: PercussionLive-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: PercussionLive/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
