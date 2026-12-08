@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'percussion-live.zip'
+      - '.github/workflows/android.yml'
 permissions:
   contents: read
 jobs:
@@ -38,6 +39,12 @@ jobs:
       - run: npm install --legacy-peer-deps
       - run: npm install --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
       - run: npm run build
+      - name: Convert Capacitor config to JSON for CLI compatibility
+        run: |
+          mv capacitor.config.ts capacitor.config.ts.original
+          cat > capacitor.config.json <<'EOF'
+          {"appId":"com.percussionlive.app","appName":"Percussion Live","webDir":"dist","server":{"androidScheme":"https"},"plugins":{"SplashScreen":{"launchAutoHide":true,"backgroundColor":"#121417"}}}
+          EOF
       - run: if [ ! -d android ]; then npx cap add android; fi
       - run: npx cap sync android
       - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
