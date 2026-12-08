@@ -4,8 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'PercussionLive_V1_Android.zip'
-      - '.github/workflows/android.yml'
+      - 'percussion-live.zip'
 permissions:
   contents: read
 jobs:
@@ -18,10 +17,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Extract source ZIP
         working-directory: .
-        run: unzip -o PercussionLive_V1_Android.zip
+        run: unzip -o percussion-live.zip -d PercussionLive
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -36,13 +35,14 @@ jobs:
           echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
           "$MANAGER" --list_installed
           "$MANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-      - run: npm install
+      - run: npm install --legacy-peer-deps
+      - run: npm install --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
       - run: npm run build
       - run: if [ ! -d android ]; then npx cap add android; fi
       - run: npx cap sync android
       - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: PercussionLive-APK
+          name: PercussionLive-AIStudio-APK
           path: PercussionLive/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
